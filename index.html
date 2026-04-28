@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#c9a84c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hifz Tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Hifz Tracker — Mon Coran</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --gold: #c9a84c;
+    --gold2: #e8c97a;
+    --jade: #4caf8a;
+    --jadid: #5b8dee;
+    --qadim: #9b6dff;
+    --warn: #e87c4c;
+    --text: #e8eaf0;
+    --muted: #7c82a0;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 80px 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #1a1d27 0%, #12152a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 20px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .app-title { font-family: 'Amiri', serif; font-size: 22px; color: var(--gold); letter-spacing: 0.5px; }
+  .app-subtitle { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .header-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 8px; padding: 8px 12px; font-size: 16px; cursor: pointer; transition: all 0.2s;
+  }
+  .icon-btn:hover { color: var(--gold); border-color: var(--gold); }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 8px; padding: 16px 20px 0; }
+  .tab {
+    flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 500;
+    cursor: pointer; text-align: center; transition: all 0.2s; font-family: 'Outfit', sans-serif;
+  }
+  .tab.active { background: var(--gold); color: #0f1117; border-color: var(--gold); font-weight: 600; }
+
+  /* ── CONTENT ── */
+  .content { padding: 16px 20px; }
+
+  /* ── DATE BAR ── */
+  .date-bar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+  }
+  .date-label { font-size: 13px; color: var(--muted); }
+  .date-value { font-size: 15px; font-weight: 600; color: var(--text); }
+  .week-badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 12px; color: var(--muted); }
+
+  /* ── SECTIONS ── */
+  .section { margin-bottom: 16px; }
+  .section-title { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; padding-left: 4px; }
+  .section-title.apprentissage { color: var(--gold); }
+  .section-title.jadid { color: var(--jadid); }
+  .section-title.qadim { color: var(--qadim); }
+
+  /* ── TASK CARD ── */
+  .task-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: flex-start;
+    gap: 14px; transition: all 0.2s; cursor: pointer; position: relative; overflow: hidden;
+  }
+  .task-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 3px 0 0 3px; }
+  .task-card.apprentissage::before { background: var(--gold); }
+  .task-card.jadid::before { background: var(--jadid); }
+  .task-card.qadim::before { background: var(--qadim); }
+  .task-card.done { opacity: 0.5; background: var(--surface2); }
+  .task-card.done .task-title { text-decoration: line-through; }
+
+  .checkbox {
+    width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    margin-top: 1px; transition: all 0.2s; font-size: 13px;
+  }
+  .task-card.done .checkbox { background: var(--jade); border-color: var(--jade); }
+  .task-card.apprentissage .checkbox { border-color: var(--gold); }
+  .task-card.jadid .checkbox { border-color: var(--jadid); }
+  .task-card.qadim .checkbox { border-color: var(--qadim); }
+
+  .task-info { flex: 1; }
+  .task-title { font-size: 15px; font-weight: 500; margin-bottom: 3px; line-height: 1.3; }
+  .task-sub { font-size: 12px; color: var(--muted); }
+  .task-badge { font-size: 10px; font-weight: 600; letter-spacing: 0.8px; padding: 3px 8px; border-radius: 20px; flex-shrink: 0; text-transform: uppercase; align-self: center; }
+  .badge-jadid { background: rgba(91,141,238,0.15); color: var(--jadid); }
+  .badge-qadim { background: rgba(155,109,255,0.15); color: var(--qadim); }
+
+  /* ── PROGRESS ── */
+  .progress-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+  .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .progress-title { font-size: 13px; color: var(--muted); }
+  .progress-pct { font-size: 20px; font-weight: 700; color: var(--gold); }
+  .progress-bar-bg { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+  .progress-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width 0.5s ease; }
+  .progress-stats { display: flex; gap: 16px; }
+  .stat { text-align: center; flex: 1; }
+  .stat-val { font-size: 18px; font-weight: 700; }
+  .stat-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+  .stat-val.gold { color: var(--gold); }
+  .stat-val.jadid { color: var(--jadid); }
+  .stat-val.qadim { color: var(--qadim); }
+
+  /* ── WIRD GRID ── */
+  .wird-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 16px; }
+  .hizb-cell {
+    aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600;
+    color: var(--muted); cursor: pointer; transition: all 0.15s;
+  }
+  .hizb-cell.learned { background: rgba(155,109,255,0.2); border-color: var(--qadim); color: var(--qadim); }
+  .hizb-cell.jadid-cell { background: rgba(91,141,238,0.2); border-color: var(--jadid); color: var(--jadid); }
+  .hizb-cell.current { background: rgba(201,168,76,0.2); border-color: var(--gold); color: var(--gold); }
+  .hizb-cell.today { box-shadow: 0 0 0 2px var(--gold2); }
+
+  /* ── WEEK CARD ── */
+  .week-card { background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(201,168,76,0.03)); border: 1px solid rgba(201,168,76,0.25); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
+  .week-card-title { font-size: 12px; color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+
+  /* ── SUBSTEPS ── */
+  .substep { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .substep:last-child { border-bottom: none; }
+  .substep-check { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+  .substep.done-sub .substep-check { background: var(--jade); border-color: var(--jade); }
+  .substep-label { font-size: 13px; color: var(--text); }
+  .substep.done-sub .substep-label { text-decoration: line-through; color: var(--muted); }
+
+  /* ── MODAL ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: flex-end; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border-radius: 20px 20px 0 0; border: 1px solid var(--border); border-bottom: none; padding: 24px 20px 40px; width: 100%; max-height: 85vh; overflow-y: auto; }
+  .modal-title { font-size: 17px; font-weight: 600; margin-bottom: 20px; color: var(--gold); font-family: 'Amiri', serif; }
+  .field { margin-bottom: 16px; }
+  .field label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-bottom: 6px; }
+  .field input, .field select { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 10px 12px; font-size: 15px; font-family: 'Outfit', sans-serif; }
+  .btn-primary { width: 100%; background: var(--gold); color: #0f1117; border: none; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; font-family: 'Outfit', sans-serif; }
+  .btn-secondary { width: 100%; background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 14px; cursor: pointer; margin-top: 8px; font-family: 'Outfit', sans-serif; }
+  .btn-danger { width: 100%; background: rgba(232,124,76,0.15); color: var(--warn); border: 1px solid rgba(232,124,76,0.3); border-radius: 10px; padding: 12px; font-size: 14px; cursor: pointer; margin-top: 8px; font-family: 'Outfit', sans-serif; }
+
+  /* ── BACKUP SECTION ── */
+  .backup-section { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .backup-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+  .backup-btns { display: flex; gap: 8px; }
+  .backup-btn { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer; text-align: center; font-family: 'Outfit', sans-serif; }
+  .backup-btn.export { border-color: var(--jade); color: var(--jade); }
+  .backup-btn.import-btn { border-color: var(--jadid); color: var(--jadid); }
+
+  /* ── TOAST ── */
+  .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--jade); color: #0f1117; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; opacity: 0; transition: all 0.3s; z-index: 300; white-space: nowrap; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.error { background: var(--warn); }
+
+  /* ── LOADING ── */
+  .loading { display: flex; align-items: center; justify-content: center; height: 200px; color: var(--muted); font-size: 14px; }
+
+  /* ── DETAIL ROWS ── */
+  .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="app-title">بِسْمِ اللَّهِ — Hifz Tracker</div>
+      <div class="app-subtitle">Mémorisation du Coran</div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openBackup()" title="Sauvegarde">💾</button>
+      <button class="icon-btn" onclick="openSettings()" title="Paramètres">⚙️</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('today')">Aujourd'hui</button>
+  <button class="tab" onclick="showTab('wird')">Wird</button>
+  <button class="tab" onclick="showTab('historique')">Progression</button>
+</div>
+
+<div class="content">
+  <div id="tab-today">
+    <div class="date-bar">
+      <div>
+        <div class="date-label">Programme du</div>
+        <div class="date-value" id="date-display"></div>
+      </div>
+      <div class="week-badge" id="week-display"></div>
+    </div>
+    <div class="section">
+      <div class="section-title apprentissage">📖 Apprentissage de la semaine</div>
+      <div id="apprentissage-section"></div>
+    </div>
+    <div class="section">
+      <div class="section-title jadid">🔵 Révision Jadid (récent)</div>
+      <div id="jadid-section"></div>
+    </div>
+    <div class="section">
+      <div class="section-title qadim">🟣 Révision Qadim (ancien)</div>
+      <div id="qadim-section"></div>
+    </div>
+  </div>
+
+  <div id="tab-wird" style="display:none">
+    <div class="section-title apprentissage" style="margin-bottom:12px">Carte des 60 Hizb</div>
+    <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+      <span style="font-size:11px;color:var(--gold)">■ En cours</span>
+      <span style="font-size:11px;color:var(--jadid)">■ Jadid</span>
+      <span style="font-size:11px;color:var(--qadim)">■ Qadim</span>
+      <span style="font-size:11px;color:var(--muted)">■ Non appris</span>
+    </div>
+    <div class="wird-grid" id="wird-grid"></div>
+  </div>
+
+  <div id="tab-historique" style="display:none">
+    <div class="progress-section">
+      <div class="progress-header">
+        <div class="progress-title">Avancement global</div>
+        <div class="progress-pct" id="global-pct">0%</div>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="global-bar" style="width:0%"></div></div>
+      <div class="progress-stats">
+        <div class="stat"><div class="stat-val gold" id="stat-app">0</div><div class="stat-lbl">Hizb appris</div></div>
+        <div class="stat"><div class="stat-val jadid" id="stat-jadid">0</div><div class="stat-lbl">Jadid</div></div>
+        <div class="stat"><div class="stat-val qadim" id="stat-qadim">0</div><div class="stat-lbl">Qadim</div></div>
+      </div>
+    </div>
+    <div class="section-title jadid" style="margin-bottom:12px">Wird Jadid</div>
+    <div id="jadid-detail"></div>
+    <div class="section-title qadim" style="margin-bottom:12px;margin-top:16px">Wird Qadim</div>
+    <div id="qadim-detail"></div>
+  </div>
+</div>
+
+<!-- Modal Paramètres -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal">
+    <div class="modal-title">⚙️ Paramètres</div>
+    <div class="field"><label>Hizb en cours d'apprentissage (1-60)</label><input type="number" id="s-hizb-current" min="1" max="60"></div>
+    <div class="field"><label>Thoumoun en cours (1-8)</label><input type="number" id="s-thoumoun-current" min="1" max="8"></div>
+    <div class="field"><label>Rythme d'apprentissage (thoumoun/semaine)</label>
+      <select id="s-rythme"><option value="1">1 thoumoun / semaine</option><option value="2">2 thoumoun / semaine</option><option value="3">3 thoumoun / semaine</option></select>
+    </div>
+    <div class="field"><label>Hizb Jadid à réviser par jour</label><input type="number" id="s-jadid-nb" min="1" max="5"></div>
+    <div class="field"><label>Hizb Qadim à réviser par jour</label><input type="number" id="s-qadim-nb" min="1" max="5"></div>
+    <button class="btn-primary" onclick="saveSettings()">💾 Enregistrer</button>
+    <button class="btn-secondary" onclick="closeModal('settings-modal')">Fermer</button>
+  </div>
+</div>
+
+<!-- Modal Sauvegarde -->
+<div class="modal-overlay" id="backup-modal">
+  <div class="modal">
+    <div class="modal-title">💾 Sauvegarde des données</div>
+
+    <div class="backup-section">
+      <div class="backup-title">📤 Exporter mes données</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Télécharge un fichier JSON avec toute ta progression. Garde-le précieusement !</p>
+      <button class="backup-btn export" onclick="exportData()">⬇️ Télécharger la sauvegarde</button>
+    </div>
+
+    <div class="backup-section">
+      <div class="backup-title">📥 Importer une sauvegarde</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Restaure tes données depuis un fichier JSON exporté précédemment.</p>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="backup-btn import-btn" onclick="document.getElementById('import-file').click()">⬆️ Charger un fichier JSON</button>
+    </div>
+
+    <div class="backup-section" style="border-color:rgba(232,124,76,0.3)">
+      <div class="backup-title" style="color:var(--warn)">⚠️ Zone dangereuse</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Remet tout à zéro. Exporte d'abord tes données !</p>
+      <button class="btn-danger" onclick="resetAll()">🗑️ Réinitialiser toutes les données</button>
+    </div>
+
+    <button class="btn-secondary" onclick="closeModal('backup-modal')">Fermer</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── SOURATES PAR HIZB ──────────────────────────────────────────────────────
+const SOURATE = {
+  1:"Al-Fatiha / Al-Baqara",2:"Al-Baqara",3:"Al-Baqara",4:"Al-Baqara",
+  5:"Al-Baqara",6:"Al-Baqara / Al-Imran",7:"Al-Imran",8:"Al-Imran",
+  9:"Al-Imran / An-Nisa",10:"An-Nisa",11:"An-Nisa",12:"An-Nisa / Al-Ma'ida",
+  13:"Al-Ma'ida",14:"Al-Ma'ida / Al-An'am",15:"Al-An'am",16:"Al-An'am",
+  17:"Al-Araf",18:"Al-Araf / Al-Anfal",19:"Al-Anfal / At-Tawba",20:"At-Tawba",
+  21:"Yunus / Hud",22:"Hud / Yusuf",23:"Yusuf / Ar-Ra'd",24:"Ibrahim / Al-Hijr",
+  25:"An-Nahl",26:"An-Nahl / Al-Isra",27:"Al-Isra / Al-Kahf",28:"Al-Kahf",
+  29:"Maryam / Ta-Ha",30:"Ta-Ha / Al-Anbiya",31:"Al-Anbiya / Al-Hajj",
+  32:"Al-Hajj / Al-Mu'minun",33:"Al-Mu'minun / An-Nur",34:"An-Nur / Al-Furqan",
+  35:"Al-Furqan / Ash-Shu'ara",36:"Ash-Shu'ara / An-Naml",
+  37:"An-Naml / Al-Qasas",38:"Al-Qasas / Al-Ankabut",39:"Al-Ankabut / Ar-Rum",
+  40:"Ar-Rum / Luqman / As-Sajda",41:"Al-Ahzab",42:"Al-Ahzab / Saba",
+  43:"Saba / Fatir / Ya-Sin",44:"Ya-Sin / As-Saffat",45:"As-Saffat / Sad / Az-Zumar",
+  46:"Az-Zumar / Ghafir",47:"Ghafir / Fussilat",48:"Fussilat / Ash-Shura",
+  49:"Ash-Shura / Az-Zukhruf",50:"Az-Zukhruf / Ad-Dukhan / Al-Jathiya",
+  51:"Al-Ahqaf / Muhammad / Al-Fath",52:"Al-Fath / Al-Hujurat / Qaf",
+  53:"Adh-Dhariyat / At-Tur / An-Najm",54:"Al-Qamar / Ar-Rahman / Al-Waqi'a",
+  55:"Al-Hadid / Al-Mujadila",56:"Al-Hashr / Al-Mumtahana / As-Saff",
+  57:"Al-Jumu'a / Al-Munafiqun / At-Taghabun / At-Talaq",
+  58:"At-Tahrim / Al-Mulk / Al-Qalam",
+  59:"Al-Haqqah / Al-Ma'arij / Nuh / Al-Jinn / Al-Muzzammil / Al-Muddathir",
+  60:"An-Naba et les dernières sourates"
+};
+
+// ─── INDEXEDDB ──────────────────────────────────────────────────────────────
+const DB_NAME = 'hifz-tracker';
+const DB_VERSION = 1;
+const STORE = 'state';
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      e.target.result.createObjectStore(STORE, { keyPath: 'id' });
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbGet(key) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const req = tx.objectStore(STORE).get(key);
+    req.onsuccess = () => resolve(req.result ? req.result.value : null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbSet(key, value) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const req = tx.objectStore(STORE).put({ id: key, value });
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbDel(key) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const req = tx.objectStore(STORE).delete(key);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let S = null;
+
+function defaultState() {
+  const qadim = [];
+  for (let h = 18; h <= 60; h++) qadim.push(h);
+  return {
+    version: 1,
+    hizbCurrent: 17,
+    thoumounCurrent: 8,
+    thoumounSteps: { appr: false, rep100: false },
+    hizbSteps: { rep20: false },
+    hizbThoumounDone: [1,2,3,4,5,6,7],
+    rythme: 1,
+    jadidNb: 2,
+    qadimNb: 3,
+    jadidList: [],
+    qadimList: qadim,
+    qadimCursor: 0,
+    today: '',
+    jadidDone: [],
+    qadimDone: [],
+  };
+}
+
+async function loadState() {
+  try {
+    const saved = await dbGet('main');
+    if (saved) {
+      S = { ...defaultState(), ...saved };
+    } else {
+      S = defaultState();
+    }
+  } catch(e) {
+    console.warn('IndexedDB load error, using default', e);
+    S = defaultState();
+  }
+}
+
+async function save() {
+  try {
+    await dbSet('main', S);
+  } catch(e) {
+    console.error('Save error:', e);
+    showToast('⚠️ Erreur de sauvegarde', 3000, true);
+  }
+}
+
+// ─── HELPERS ────────────────────────────────────────────────────────────────
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+function resetDailyIfNeeded() {
+  const t = todayStr();
+  if (S.today !== t) {
+    S.today = t;
+    // Avancer le curseur qadim du nombre révisé hier
+    const doneYesterday = (S.qadimDone || []).length;
+    if (doneYesterday > 0 && S.qadimList.length > 0) {
+      S.qadimCursor = (S.qadimCursor + doneYesterday) % S.qadimList.length;
+    }
+    S.jadidDone = [];
+    S.qadimDone = [];
+  }
+}
+
+function nomThoumoun(n) {
+  return ['1er','2ème','3ème','4ème','5ème','6ème','7ème','8ème'][n-1] || n+'ème';
+}
+
+function getWeekNumber() {
+  const d = new Date(); d.setHours(0,0,0,0);
+  d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+  const w = new Date(d.getFullYear(), 0, 4);
+  return 1 + Math.round(((d - w) / 86400000 - 3 + (w.getDay() + 6) % 7) / 7);
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+}
+
+function getQadimDuJour() {
+  if (!S.qadimList.length) return [];
+  const nb = Math.min(S.qadimNb, S.qadimList.length);
+  const result = [];
+  for (let i = 0; i < nb; i++) result.push(S.qadimList[(S.qadimCursor + i) % S.qadimList.length]);
+  return result;
+}
+
+// ─── RENDER ─────────────────────────────────────────────────────────────────
+function render() {
+  resetDailyIfNeeded();
+  renderToday();
+  renderWird();
+  renderStats();
+}
+
+function renderToday() {
+  document.getElementById('date-display').textContent = formatDate(new Date());
+  document.getElementById('week-display').textContent = 'Semaine ' + getWeekNumber();
+
+  // ── APPRENTISSAGE ──
+  const appSec = document.getElementById('apprentissage-section');
+  const hizbAllDone = S.hizbThoumounDone.length >= 8;
+  let html = '';
+
+  if (hizbAllDone) {
+    const done20 = S.hizbSteps && S.hizbSteps.rep20;
+    html += `<div class="week-card">
+      <div class="week-card-title">Hizb ${S.hizbCurrent} — ${SOURATE[S.hizbCurrent]||''}</div>
+      <div class="substep ${done20?'done-sub':''}" onclick="toggleHizbRep20()">
+        <div class="substep-check">${done20?'✓':''}</div>
+        <div class="substep-label">🔁 Répétition complète du Hizb ${S.hizbCurrent} (20 fois)</div>
+      </div>
+    </div>`;
+    if (done20) {
+      html += `<div style="text-align:center;padding:8px;font-size:13px;color:var(--jade)">
+        ✅ Hifz du Hizb ${S.hizbCurrent} terminé !
+        <button onclick="integrerHizb()" style="background:var(--jade);color:#0f1117;border:none;border-radius:6px;padding:4px 12px;font-size:12px;cursor:pointer;margin-left:8px;font-family:Outfit,sans-serif;">
+          Intégrer dans le Jadid →
+        </button>
+      </div>`;
+    }
+  } else {
+    const t = S.thoumounCurrent;
+    const steps = S.thoumounSteps || { appr: false, rep100: false };
+    html += `<div class="week-card">
+      <div class="week-card-title">Hizb ${S.hizbCurrent} — ${SOURATE[S.hizbCurrent]||''}</div>
+      <div class="substep ${steps.appr?'done-sub':''}" onclick="toggleStep('appr')">
+        <div class="substep-check">${steps.appr?'✓':''}</div>
+        <div class="substep-label">📖 Apprentissage — ${nomThoumoun(t)} thoumoun (${t}/8)</div>
+      </div>
+      <div class="substep ${steps.rep100?'done-sub':''}" onclick="toggleStep('rep100')">
+        <div class="substep-check">${steps.rep100?'✓':''}</div>
+        <div class="substep-label">🔁 Répétition 100× du ${nomThoumoun(t)} thoumoun</div>
+      </div>
+    </div>`;
+
+    if (steps.appr && steps.rep100) {
+      html += `<div style="text-align:center;padding:8px;font-size:13px;color:var(--jade)">
+        ✅ Thoumoun terminé !
+        <button onclick="validerThoumoun()" style="background:var(--jade);color:#0f1117;border:none;border-radius:6px;padding:4px 12px;font-size:12px;cursor:pointer;margin-left:8px;font-family:Outfit,sans-serif;">
+          Valider & Suivant →
+        </button>
+      </div>`;
+    }
+
+    // Barre de progression des thoumoun
+    let prog = '';
+    for (let i=1;i<=8;i++) {
+      const isDone = S.hizbThoumounDone.includes(i);
+      const isCur = i === t;
+      prog += `<span style="display:inline-block;width:28px;height:28px;border-radius:6px;margin:2px;font-size:11px;line-height:28px;text-align:center;
+        background:${isDone?'rgba(76,175,138,0.3)':isCur?'rgba(201,168,76,0.3)':'var(--surface2)'};
+        border:1px solid ${isDone?'var(--jade)':isCur?'var(--gold)':'var(--border)'};
+        color:${isDone?'var(--jade)':isCur?'var(--gold)':'var(--muted)'}">${i}</span>`;
+    }
+    html += `<div style="margin-top:8px;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Progression — Hizb ${S.hizbCurrent}</div>${prog}
+    </div>`;
+  }
+  appSec.innerHTML = html;
+
+  // ── JADID ──
+  const jadidSec = document.getElementById('jadid-section');
+  if (!S.jadidList.length) {
+    jadidSec.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:12px 4px">Aucun hizb en jadid pour l\'instant</div>';
+  } else {
+    jadidSec.innerHTML = S.jadidList.slice(0, S.jadidNb).map((h, i) => {
+      const done = S.jadidDone.includes(i);
+      return `<div class="task-card jadid ${done?'done':''}" onclick="toggleJadid(${i})">
+        <div class="checkbox">${done?'✓':''}</div>
+        <div class="task-info">
+          <div class="task-title">Hizb ${h}</div>
+          <div class="task-sub">${SOURATE[h]||''}</div>
+        </div>
+        <span class="task-badge badge-jadid">Jadid</span>
+      </div>`;
+    }).join('');
+  }
+
+  // ── QADIM ──
+  const qadimSec = document.getElementById('qadim-section');
+  const qadimDuJour = getQadimDuJour();
+  if (!qadimDuJour.length) {
+    qadimSec.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:12px 4px">Le qadim se constituera au fil de l\'apprentissage</div>';
+  } else {
+    qadimSec.innerHTML = qadimDuJour.map((h, i) => {
+      const done = S.qadimDone.includes(i);
+      return `<div class="task-card qadim ${done?'done':''}" onclick="toggleQadim(${i})">
+        <div class="checkbox">${done?'✓':''}</div>
+        <div class="task-info">
+          <div class="task-title">Hizb ${h}</div>
+          <div class="task-sub">${SOURATE[h]||''}</div>
+        </div>
+        <span class="task-badge badge-qadim">Qadim</span>
+      </div>`;
+    }).join('');
+    const pct = S.qadimList.length > 0 ? Math.round((S.qadimCursor / S.qadimList.length) * 100) : 0;
+    qadimSec.innerHTML += `<div style="margin-top:8px;font-size:11px;color:var(--muted);padding:0 4px">
+      Tour circulaire : ${S.qadimCursor}/${S.qadimList.length} hizb révisés (${pct}%)
+    </div>`;
+  }
+}
+
+function renderWird() {
+  const grid = document.getElementById('wird-grid');
+  const qadimDuJour = getQadimDuJour();
+  let html = '';
+  for (let h = 1; h <= 60; h++) {
+    let cls = '';
+    if (h === S.hizbCurrent) cls = 'current';
+    else if (S.jadidList.includes(h)) cls = 'jadid-cell';
+    else if (S.qadimList.includes(h)) cls = 'learned';
+    const isToday = qadimDuJour.includes(h) || S.jadidList.slice(0, S.jadidNb).includes(h);
+    html += `<div class="hizb-cell ${cls} ${isToday?'today':''}" title="Hizb ${h}">${h}</div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function renderStats() {
+  const appris = S.jadidList.length + S.qadimList.length;
+  const pct = Math.round((appris / 60) * 100);
+  document.getElementById('global-pct').textContent = pct + '%';
+  document.getElementById('global-bar').style.width = pct + '%';
+  document.getElementById('stat-app').textContent = appris;
+  document.getElementById('stat-jadid').textContent = S.jadidList.length;
+  document.getElementById('stat-qadim').textContent = S.qadimList.length;
+
+  document.getElementById('jadid-detail').innerHTML = !S.jadidList.length
+    ? '<div style="font-size:13px;color:var(--muted)">Aucun hizb en jadid</div>'
+    : S.jadidList.map(h => `<div class="detail-row">
+        <span style="font-size:14px;font-weight:500">Hizb ${h}</span>
+        <span style="font-size:11px;color:var(--muted);flex:1;margin:0 8px;text-align:right">${(SOURATE[h]||'').substring(0,28)}</span>
+        <span class="task-badge badge-jadid">Jadid</span>
+      </div>`).join('');
+
+  const showQ = S.qadimList.slice(0, 12);
+  document.getElementById('qadim-detail').innerHTML = !S.qadimList.length
+    ? '<div style="font-size:13px;color:var(--muted)">Aucun hizb en qadim</div>'
+    : showQ.map(h => `<div class="detail-row">
+        <span style="font-size:14px;font-weight:500">Hizb ${h}</span>
+        <span style="font-size:11px;color:var(--muted);flex:1;margin:0 8px;text-align:right">${(SOURATE[h]||'').substring(0,28)}</span>
+        <span class="task-badge badge-qadim">Qadim</span>
+      </div>`).join('')
+    + (S.qadimList.length > 12 ? `<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px">…et ${S.qadimList.length - 12} autres hizb</div>` : '');
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────────────────────
+async function toggleStep(step) {
+  if (!S.thoumounSteps) S.thoumounSteps = { appr: false, rep100: false };
+  S.thoumounSteps[step] = !S.thoumounSteps[step];
+  await save(); render();
+}
+
+async function toggleHizbRep20() {
+  if (!S.hizbSteps) S.hizbSteps = { rep20: false };
+  S.hizbSteps.rep20 = !S.hizbSteps.rep20;
+  await save(); render();
+}
+
+async function validerThoumoun() {
+  if (!S.hizbThoumounDone.includes(S.thoumounCurrent)) S.hizbThoumounDone.push(S.thoumounCurrent);
+  if (S.thoumounCurrent < 8) {
+    S.thoumounCurrent++;
+    S.thoumounSteps = { appr: false, rep100: false };
+    showToast(`✅ ${nomThoumoun(S.thoumounCurrent-1)} thoumoun validé ! → ${nomThoumoun(S.thoumounCurrent)}`);
+  } else {
+    S.hizbSteps = { rep20: false };
+    showToast('🎉 Tous les thoumoun du Hizb ' + S.hizbCurrent + ' appris !');
+  }
+  await save(); render();
+}
+
+async function integrerHizb() {
+  const h = S.hizbCurrent;
+  S.jadidList.unshift(h);
+  // Basculer l'excédent en qadim
+  while (S.jadidList.length > S.jadidNb + 1) {
+    const oldest = S.jadidList.pop();
+    S.qadimList.unshift(oldest);
+  }
+  S.hizbCurrent = h - 1;
+  S.thoumounCurrent = 1;
+  S.thoumounSteps = { appr: false, rep100: false };
+  S.hizbSteps = { rep20: false };
+  S.hizbThoumounDone = [];
+  showToast('🌟 Hizb ' + h + ' intégré dans le Jadid !');
+  await save(); render();
+}
+
+async function toggleJadid(i) {
+  const idx = S.jadidDone.indexOf(i);
+  if (idx >= 0) S.jadidDone.splice(idx, 1);
+  else S.jadidDone.push(i);
+  await save(); render();
+}
+
+async function toggleQadim(i) {
+  const idx = S.qadimDone.indexOf(i);
+  if (idx >= 0) S.qadimDone.splice(idx, 1);
+  else S.qadimDone.push(i);
+  await save(); render();
+}
+
+// ─── SETTINGS ────────────────────────────────────────────────────────────────
+function openSettings() {
+  document.getElementById('s-hizb-current').value = S.hizbCurrent;
+  document.getElementById('s-thoumoun-current').value = S.thoumounCurrent;
+  document.getElementById('s-rythme').value = S.rythme;
+  document.getElementById('s-jadid-nb').value = S.jadidNb;
+  document.getElementById('s-qadim-nb').value = S.qadimNb;
+  openModal('settings-modal');
+}
+
+async function saveSettings() {
+  S.hizbCurrent = parseInt(document.getElementById('s-hizb-current').value) || S.hizbCurrent;
+  S.thoumounCurrent = parseInt(document.getElementById('s-thoumoun-current').value) || S.thoumounCurrent;
+  S.rythme = parseInt(document.getElementById('s-rythme').value) || 1;
+  S.jadidNb = parseInt(document.getElementById('s-jadid-nb').value) || 2;
+  S.qadimNb = parseInt(document.getElementById('s-qadim-nb').value) || 3;
+  await save();
+  closeModal('settings-modal');
+  render();
+  showToast('✅ Paramètres enregistrés');
+}
+
+// ─── BACKUP ───────────────────────────────────────────────────────────────────
+function openBackup() { openModal('backup-modal'); }
+
+function exportData() {
+  const data = JSON.stringify(S, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `hifz-backup-${date}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ Sauvegarde téléchargée !');
+}
+
+async function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (!data.hizbCurrent) throw new Error('Fichier invalide');
+    S = { ...defaultState(), ...data };
+    await save();
+    render();
+    closeModal('backup-modal');
+    showToast('✅ Données restaurées avec succès !');
+  } catch(e) {
+    showToast('❌ Fichier invalide', 3000, true);
+  }
+  event.target.value = '';
+}
+
+async function resetAll() {
+  if (!confirm('⚠️ Effacer TOUTES les données ? Cette action est irréversible.\n\nExporte d\'abord ta sauvegarde !')) return;
+  S = defaultState();
+  await save();
+  render();
+  closeModal('backup-modal');
+  showToast('🗑️ Données réinitialisées');
+}
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+function showTab(name) {
+  ['today','wird','historique'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === name ? '' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((el, i) => {
+    el.classList.toggle('active', ['today','wird','historique'][i] === name);
+  });
+  if (name === 'wird') renderWird();
+  if (name === 'historique') renderStats();
+}
+
+// ─── MODALS ──────────────────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg, duration = 2200, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// ─── SERVICE WORKER ───────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(e => console.warn('SW:', e));
+  });
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+openDB().then(loadState).then(() => { render(); }).catch(e => {
+  console.error('Init error:', e);
+  S = defaultState();
+  render();
+});
+</script>
+</body>
+</html>
